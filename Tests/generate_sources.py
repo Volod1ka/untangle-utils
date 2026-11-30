@@ -199,7 +199,8 @@ def main():
           + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift",
                         "    func reconcile(")
           + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordSwitch(")
-              .replace("focusPID: focusPID)", "focusPID: focusPID, now: SwitcherHoverSelectionTests.Queue.time)", 1)
+              .replace("sourceRequest: sourceRequest)", "sourceRequest: sourceRequest, now: SwitcherHoverSelectionTests.Queue.time)", 1)
+          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func confirmSwitchSource(")
           + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordObservedFocus(")
           + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordDestroyedWindow(")
           + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    private func readFocusedWindow(")
@@ -386,7 +387,7 @@ def main():
               "    func markExported()", "    private func recordCleanState()", "    private func refreshDirtyState()",
               "    private func registerUndo(", "    private func trimHistory(",
               "    func applyCrop()", "    func undo()", "    func redo()",
-              "    private func restore(", "    private func refreshUndoFlags()",
+              "    private func restore(", "    var canUndo:", "    var canRedo:",
               "    func cancelCanvasExpansion()", "    func leaveCanvasExpansion()", "    func hitTest(",
               "    func beginDrag(", "    func continueDrag(", "    func endDrag(",
               "    private func finishDrawing(", "    private func updateDraft(",
@@ -508,13 +509,17 @@ def main():
               "    private func cancelPendingAudio(",
               "    func requestSpeakers(", "    private func acceptsSpeakerTarget(", "    private func drainPendingAudio(",
               "    private func isCurrentSpeakerChange(", "    private func confirmSliderWrite(",
-              "    private func writeSpeakers(",
+              "    private func writeSpeakers(", "    var sliderFeedbackOutput:",
+              "    private func readSelectedAudioOutput(", "    private func invalidateSelectedAudioOutput(",
+              "    func confirmDefaultOutputUID(", "    private func confirmOutputUID(",
               "    func monitorSpeakerOutput(", "    private func confirmsZeroUnmute(", "    private func probeAudio("])
           + "}\n}\n"
           + "extension DisplaySpeakerVolumeTests.DDCWriter {\n"
           + declaration(brightness, "    private func ddcSend(").replace("private func", "func", 1)
           + "}\nextension DisplaySpeakerVolumeTests.PreciseVolumeRollerService {\n"
+          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    static var volumeFeedbackEnabled:")
           + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    static func playVolumeFeedback(")
+          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    private static func playVolumeClick(")
           + "}\n")
     write("BrightnessKeyRouting.swift", "import AppKit\nimport os\n"
           + "extension BrightnessKeyRoutingTests {\nfinal class Service: Fixture {\n"
@@ -688,6 +693,9 @@ def main():
                     .replace("private var", "var", 1)
                     .replace("private func", "func", 1) for prefix in [
                         "    static func recoverIfNeeded(", "    func syncWithPreferences(",
+                        "    func refresh()", "    func panelDidAppear()", "    func panelDidDisappear()",
+                        "    private func replaceRegistrationIfNeeded(",
+                        "    private func replaceReservedRegistration(",
                         "    func returnToSystem(", "    func forgetResume(", "    private func dismissStop(",
                         "    func resumePreferenceDidChange(",
                         "    private static var resumableConfiguration:", "    private func resume(",
@@ -697,18 +705,31 @@ def main():
                         "    private func beginResume(", "    private func cancelResumeRetry(",
                         "    private func resumeDidFail(", "    private func scheduleResumeRetry(",
                         "    private func retryResume(", "    private func applyStatus(", "    private func apply(_ response:",
-                        "    private var interruptedStop:",
-                        "    func restoreAutomatic()", "    private func restoreAutomatic(supersedingCurrentRequest:",
+                        "    private var interruptedStop:", "    private var hadActiveControl:",
+                        "    private func restoreAutomatic(supersedingCurrentRequest:",
+                        "    private func disconnectForRecovery(",
                         "    static func restoreBeforeTerminationIfNeeded()", "    private func restoreBeforeTermination()",
-                        "    private func restoreThenUnregister()",
+                        "    private func restoreOwnedBeforeExit()",
+                        "    private func restoreThenUnregister()", "    private func checkUnregisterStatus(",
+                        "    private func prepareForUnregister(",
+                        "    private func finishUnregisterCheck(",
+                        "    private func cancelUnregisterCheck(", "    private func releaseUnregisterConnection(",
                         "    private func finishSystemHandoff()", "    private func startTimerIfNeeded()",
-                        "    private func observeFailedHandoff(", "    private func poll(", "    private func heartbeat(",
+                        "    private func recordInterruption(", "    private func observeFailedHandoff(",
+                        "    private func poll(", "    private func heartbeat(",
                         "    private func requestStatus(", "    private func connectionLost(",
                         "    private func beginRequest(", "    private func finishRequest("])
           + "}\n}\n")
     write("FanControlRecovery.swift", "import Foundation\n"
-          + "extension FanControlRecoveryContract {\nfinal class Controller: Fixture {\n"
+          + "extension FanControlRecoveryContract {\ntypealias FanControlIPC = FanControlResumeContract.FanControlIPC\n"
+          + "final class Controller: Fixture {\n"
           + declaration("Sources/FanControlHelper/main.swift", "    func connectionClosed(")
+          + declaration("Sources/FanControlHelper/main.swift", "    func shutdown(")
+          + declaration("Sources/FanControlHelper/main.swift", "    func status(reply:")
+          + declaration("Sources/FanControlHelper/main.swift", "    func prepareForUnregister(session")
+          + declaration("Sources/FanControlHelper/main.swift", "    func startLegacySession(")
+          + declaration("Sources/FanControlHelper/main.swift", "    func heartbeat(session")
+          + declaration("Sources/FanControlHelper/main.swift", "    func restore(session")
           + declaration("Sources/FanControlHelper/main.swift", "    private func applyConfiguration(session")
               .replace("private func", "func", 1)
               .replace("let control = FanControlHardware()", "let control = hardware", 1)
@@ -1284,7 +1305,7 @@ def main():
           + "var outputDevices: [Device] = []\nvar currentOutputDeviceUID: String?\nvar switchedTo: [String] = []\n"
           + "func setUniversalOutputDeviceUID(_ uid: String) -> Bool { switchedTo.append(uid); return true }\n"
           + declaration(mixer, "    func switchToNextSoundOutput(") + "}\n}\n")
-    write("MixerOutputAdjustment.swift", "import AudioToolbox\nimport CoreAudio\nimport Foundation\n"
+    write("MixerOutputAdjustment.swift", "import AudioToolbox\nimport Combine\nimport CoreAudio\nimport Foundation\n"
           + "extension MixerOutputAdjustmentContract {\nfinal class Mixer {\n"
           + declaration(mixer, "    enum OutputKeyResult:")
           + declaration(mixer, "    private struct OutputKeyWrite {")
@@ -1302,7 +1323,7 @@ def main():
           + "static func quantizedOutputVolume(_ volume: Double, for device: AudioObjectID) -> Double? {\n"
           + "let value = Float32(volume); Hardware.queries.append(value)\n"
           + "if let quantizes = Hardware.quantizes { return quantizes(value).map(Double.init) }; return Double(value)\n}\n"
-          + "var systemOutputVolume: Double?\nvar systemOutputMuted: Bool?\n"
+          + "var systemOutputVolume: Double?\nvar systemOutputMuted: Bool?\n@Published var canToggleOutputMute = false\n"
           + declaration(mixer, "    @Published private(set) var currentOutputDeviceUID:")
             .replace("@Published private(set) var", "var", 1)
           + "private var volumeStepsNeedNativeKeys = false\n"
@@ -1388,7 +1409,8 @@ def main():
                         "    private func noteNativeVolumeKey(",
                         "    private static func volumePress(",
                         "    private func routeNotchVolume(", "    private func routeMonitorVolume(",
-                        "    private func applyMonitorVolumeKey("])
+                        "    private func applyMonitorVolumeKey(", "    private func playFeedbackIfReady(",
+                        "    private static func playVolumeClick("])
           + "}\n}\n")
     mixer_section = "Sources/Vorssaint/UI/MenuPanel/MixerSection.swift"
     write("MixerPercentKey.swift", "import AppKit\nimport SwiftUI\nextension MixerPercentKeyTests {\nfinal class Coordinator: Fixture {\n"
@@ -2231,8 +2253,11 @@ def main():
           + declaration(switcher_service, "    @Published private(set) var selectedIndex").replace("private(set) ", "", 1)
           + declaration(switcher_service, "    private func beginPendingSession(").replace("private func", "func", 1)
               .replace("CGEventSource.flagsState(.combinedSessionState)", "replayModifiers")
-              .replace("UserDefaults.standard.bool(forKey: DefaultsKey.switcherCurrentSpaceOnly)", "currentSpaceOnly")
               .replace("AXIsProcessTrusted()", "true")
+          + declaration(switcher_service, "    private func resumeWindowSelection(")
+          + declaration(switcher_service, "    private func isPendingStart(")
+          + declaration(switcher_service, "    private func usesIndividualWindows(")
+              .replace("UserDefaults.standard", "SwitcherRememberedSelectionTests.Preferences.standard")
           + declaration(switcher_service, "    private func readFrontAppWindows(")
               .replace("WindowEnumerator.", "FrontAppEnumerator.")
               .replace("UserDefaults.standard.bool(forKey: DefaultsKey.switcherCurrentSpaceOnly)", "self.currentSpaceOnly")
