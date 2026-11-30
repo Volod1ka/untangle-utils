@@ -59,13 +59,28 @@ struct ReleaseNotes {
             .components(separatedBy: .newlines)
             .filter { !isDistributionFooter($0) }
         let cleaned = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        return cleaned.isEmpty ? nil : cleaned
+        return cleaned.isEmpty ? nil : branded(cleaned)
     }
 
     static func bundledChangelog() -> String? {
-        guard let url = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md") else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
+        guard let url = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md"),
+              let changelog = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return branded(changelog)
     }
+
+    /// The changelog is mirrored from upstream as is, so the fork's name is
+    /// applied when the notes are read. Links (`github.com/Vorssaint/...`),
+    /// code spans, bundle names (`Vorssaint.app`) and the old `Vorssaint Utils`
+    /// name stay untouched because they refer to real paths and upstream history.
+    static func branded(_ text: String) -> String {
+        brandPattern?.stringByReplacingMatches(in: text,
+                                               range: NSRange(text.startIndex..., in: text),
+                                               withTemplate: AppInfo.name) ?? text
+    }
+
+    private static let brandPattern = try? NSRegularExpression(
+        pattern: #"(?<![\w/.@`-])Vorssaint(?![\w/`-]|\.app| Utils)"#
+    )
 
     private static func parse(version: String, changelog: String) -> ReleaseNotes? {
         let lines = changelog.components(separatedBy: .newlines)
