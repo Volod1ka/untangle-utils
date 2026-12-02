@@ -12,6 +12,10 @@ struct MetricsTests {
         // exercises that code exactly as upstream ships it.
         AppInfo.usesUpstreamServices = true
         let suite = TestSuite()
+        if Array(CommandLine.arguments.dropFirst()) == ["--finder-run-loop-test"] {
+            FinderNewFileTests.checkMainRunLoopWakeup(suite)
+            suite.finish()
+        }
         let groups: [(String, () -> Void)] = [
             ("harness", {
                 TestHarnessTests.run(suite)
@@ -29,10 +33,14 @@ struct MetricsTests {
             ("clipboard", {
                 ClipboardFeatureTests.run(suite)
                 PastePlainTests.run(suite)
+                ThumbnailCacheTests.run(suite)
             }),
             ("pointer-input", {
                 PointerOnDisplayContract.run(suite)
                 PointerInputFeatureTests.run(suite)
+                EventTapLifetimeTests.run(suite)
+                EventTapInstallationTests.run(suite)
+                MouseNavigationTapTransitionContract.MouseNavigationService.transitionChecks(suite)
                 MouseSpacesGestureTapTests.run(suite)
                 SmoothScrollRoutingTests.run(suite)
                 KeyboardDebounceTapTests.run(suite)
@@ -50,6 +58,7 @@ struct MetricsTests {
             ("app-management", {
                 AppManagementFeatureTests.run(suite)
                 DiskImageHomebrewTests.run(suite)
+                AppUsageMeasurementTests.run(suite)
             }),
             ("window-layout", { WindowLayoutFeatureTests.run(suite) }),
             ("media", { MediaFeatureTests.run(suite) }),
@@ -192,6 +201,7 @@ struct MetricsTests {
             ("quit-protection", {
                 QuitProtectionHUD.progressChecks(suite)
                 QuitProtectionRoutingContract.QuitProtectionService.routingChecks(suite)
+                QuitProtectionRoutingContract.QuitProtectionService.tapRecoveryChecks(suite)
             }),
             ("scratchpad", { ScratchpadMarkTests.run { suite.expect($0, $1) } }),
             ("recording", {
